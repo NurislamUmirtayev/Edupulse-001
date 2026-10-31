@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="theme-color" content="#130f1f">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>EduPulse</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap">
+<style>
+:root{--bg:#130f1f;--card:#1e1733;--ink:#f1ecfb;--mut:#a99bc9;--co:#9a72ff;--ln:#36294f;--r:#e5484d;--o:#f59e42;--y:#f2cf4a;--g:#46c37b;--sh:0 24px 50px -28px #000c}
+@media (prefers-color-scheme:light){:root:not([data-theme=dark]){--bg:#f6f2ff;--card:#fff;--ink:#231a3d;--mut:#6c5d8f;--ln:#e4dbf7;--co:#7c4dff;--sh:0 22px 44px -28px #6d3df088}}
+:root[data-theme=light]{--bg:#f6f2ff;--card:#fff;--ink:#231a3d;--mut:#6c5d8f;--ln:#e4dbf7;--co:#7c4dff;--sh:0 22px 44px -28px #6d3df088}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;min-height:100dvh;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);background:radial-gradient(900px 500px at 8% -10%,#8b5cf633,transparent 60%),radial-gradient(700px 500px at 100% 0,#2dd4bf22,transparent 55%),var(--bg);background-attachment:fixed;color:var(--ink);font:16px/1.45 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+main{max-width:880px;margin:0 auto;padding:20px 16px 48px;animation:in .4s ease}@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:24px;letter-spacing:-.02em;margin-bottom:18px}.logo i{width:14px;height:14px;border-radius:50%;background:var(--co);animation:pl 1.8s infinite}@keyframes pl{0%{box-shadow:0 0 0 0 #8b5cf688}100%{box-shadow:0 0 0 16px #8b5cf600}}
+.tg{margin-left:auto;width:42px;height:42px;min-height:0;padding:0;border-radius:50%;font-size:18px;display:grid;place-items:center}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:24px;padding:22px;box-shadow:var(--sh)}
+.login{max-width:400px;margin:6vh auto 0}h1,h2{margin:0 0 6px;letter-spacing:-.02em}h1{font-size:clamp(26px,5vw,34px)}h2{font-size:20px}h3{margin:20px 0 8px}.mut{color:var(--mut)}
+.ecg{width:90px;color:var(--co);margin-bottom:6px}.ecg path{stroke-dasharray:200;animation:dr 2.6s ease infinite}@keyframes dr{from{stroke-dashoffset:200}60%,to{stroke-dashoffset:0}}
+.tabs{display:flex;background:var(--bg);border-radius:12px;padding:4px;margin:16px 0;gap:4px}.tabs button{flex:1;background:none;color:var(--mut);border:0;padding:10px;border-radius:9px;font-weight:600}.tabs button.on{background:var(--co);color:#ffffff;box-shadow:0 6px 16px -8px #8b5cf6}
+input,select,textarea{width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--ln);border-radius:12px;padding:12px;font:inherit;margin:0 0 10px}input:focus,select:focus,textarea:focus{outline:0;border-color:var(--co);box-shadow:0 0 0 3px #8b5cf633}
+button{font:inherit;cursor:pointer;border-radius:12px;border:1px solid var(--ln);background:var(--card);color:var(--ink);padding:10px 14px;min-height:46px;touch-action:manipulation;transition:transform .15s,box-shadow .15s,border-color .15s}
+@media (hover:hover){button:hover:not(:disabled){transform:translateY(-1px)}}
+button.pri,.go{background:linear-gradient(135deg,#a78bfa,#6d3df0);color:#ffffff;border:0;font-weight:700;box-shadow:0 10px 24px -10px #6d3df0cc}.go{width:100%;padding:13px}
+.grid{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.big{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;padding:18px 20px;font-size:18px;font-weight:700;width:100%;border-radius:18px}.big::after{content:'›';color:var(--co);font-size:26px;line-height:1}
+.big small{margin-left:auto;background:var(--bg);border:1px solid var(--ln);padding:3px 12px;border-radius:99px;font-size:13px;font-weight:400;color:var(--mut)}
+.big:hover:not(:disabled),.big.on{border-color:var(--co)}.big.on{background:#8b5cf622}.big.on::after{content:'✓'}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.steps{display:flex;gap:8px;margin:0 0 14px}.steps span{flex:1;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:var(--card);border:1px solid var(--ln);color:var(--mut);font-size:14px;font-weight:600}.steps i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--bg);font-size:12px}.steps .on{color:var(--ink);border-color:var(--co)}.steps .dn{color:var(--ink)}.steps .on i,.steps .dn i{background:var(--co);color:#ffffff}
+.lv{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin-bottom:10px;padding:14px;border-width:2px;border-left-width:6px;border-radius:16px}.lv b{display:block}.lv span.d{width:22px;height:22px;border-radius:50%;flex:none}.lv.on{border-color:var(--co);background:#8b5cf622}.lv:hover{border-color:var(--co)}
+.stars{display:flex;gap:4px}.stars button{font-size:36px;padding:2px 6px;border:0;background:none;color:var(--mut);flex:1}.stars button.on{color:var(--y)}
+.note{background:#8b5cf622;border:1px solid var(--co);border-radius:12px;padding:10px 12px;margin:0 0 14px}
+.toast{background:#46c37b26;border:1px solid var(--g);color:color-mix(in srgb,var(--g) 65%,var(--ink));font-weight:700;border-radius:14px;padding:12px 16px;margin:0 0 14px;animation:in .3s ease}
+.bd{display:inline-block;padding:2px 9px;border-radius:99px;color:#1c1412;font-size:13px;font-weight:700;white-space:nowrap}
+.w{overflow-x:auto;-webkit-overflow-scrolling:touch}table{border-collapse:collapse;width:100%;font-size:14px;min-width:540px}td,th{padding:8px 10px;border-bottom:1px solid var(--ln);text-align:left}th{color:var(--mut);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.05em}tr:hover td{background:#8b5cf60d}
+.bar{height:10px;border-radius:6px;background:var(--bg);overflow:hidden;min-width:90px}.bar i{display:block;height:100%}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:120px}.chip{display:inline-flex;gap:6px;align-items:center;margin:0 6px 6px 0;padding:6px 10px;border-radius:99px}
+.tbar{display:flex;gap:8px;margin-bottom:16px;overflow-x:auto;padding-bottom:4px}.tbar button{flex:none;white-space:nowrap}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}.stats div{background:var(--bg);border:1px solid var(--ln);border-radius:16px;padding:14px}.stats b{display:block;font-size:26px;color:var(--co)}.stats span{color:var(--mut);font-size:13px}
+@media (min-width:900px){main{max-width:980px;padding:36px 24px 64px}.card{padding:30px}.big{padding:20px 24px;font-size:19px}.stats b{font-size:30px}}
+@media (max-width:560px){main{padding:14px 12px 40px}.card{padding:18px;border-radius:20px}.row{flex-direction:column}.row>*{min-width:0;width:100%}.stats{gap:8px}.stats div{padding:10px}.stats b{font-size:20px}.stats span{font-size:12px}td,th{padding:8px 6px;font-size:13px}.steps span{font-size:12px;padding:6px;gap:6px}.login{margin-top:3vh}.logo{font-size:21px}}
+.lg{width:46px;height:auto;flex:none;display:block}.login .lg{width:96px;margin:0 0 8px}.logo{gap:8px}
+</style></head><body><main id="app"></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+const SB_URL='https://mpdzpznfntyiuhsztupm.supabase.co';
+const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1wZHpwem5mbnR5aXVoc3p0dXBtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM0MzA5ODgsImV4cCI6MjEwOTAwNjk4OH0.gd8fu10AcBDy1nMTwhmp-tpU1Kbm0BJKG-qnOFrRrAc';
+const SCHOOL_ID='nurafshonpm',SCHOOL_PW='edupulse001';
+const sb=supabase.createClient(SB_URL,SB_KEY);
+const LOGO=`<svg class="lg" viewBox="0 0 240 200" aria-hidden="true"><defs><linearGradient id="lgg" x1=".15" y1=".05" x2=".85" y2=".95"><stop offset="0" stop-color="#bfe9d6"/><stop offset=".45" stop-color="#14a0a6"/><stop offset="1" stop-color="#082a40"/></linearGradient></defs><circle cx="120" cy="100" r="82" fill="url(#lgg)"/><path d="M12 132H228" stroke="#7c4dff" stroke-width="3" stroke-linecap="round"/><path d="M52 132H78L90 108L103 148L121 52L137 150L150 96L160 140L170 116L180 132H186" transform="translate(8 7)" fill="none" stroke="#7c4dff" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M52 132H78L90 108L103 148L121 52L137 150L150 96L160 140L170 116L180 132H186" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+{const ic=document.createElement('link');ic.rel='icon';ic.href='data:image/svg+xml,'+encodeURIComponent(LOGO.replace('class="lg" ','xmlns="http://www.w3.org/2000/svg" '));document.head.appendChild(ic)}
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const L=[['0–25%','Barely understood','--r'],['25–50%','Partly understood','--o'],['50–75%','Well understood','--y'],['75–100%','Fully understood','--g']];
+let grades=[],subjects=[],students=[],ratings=[],v='login',tab='School',me=null,sel={},at='grades',flt={g:'',d:'',s:''},note='',toast='',tt;
+const gl=id=>(grades.find(g=>g.id===id)||{}).label||'?';
+const say=m=>{note=m;render(true)};
+async function load(){const[g,s,t]=await Promise.all([sb.from('grades').select('*').order('sort').order('label'),sb.from('subjects').select('*').order('name'),sb.from('students').select('*').order('name')]);const e=g.error||s.error||t.error;if(e){note='Connection problem: '+e.message;return}grades=g.data;subjects=s.data;students=t.data}
+async function loadR(){const r=await sb.from('ratings').select('*').order('created_at',{ascending:false}).limit(3000);if(r.error)note='Cannot read results: '+r.error.message;else ratings=r.data}
+async function db(p){const r=await p;if(r.error){say('Error: '+r.error.message);return false}await load();render(true);return true}
+function render(f){
+  if(!f&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||''))return;
+  const n=(toast?`<div class="toast">✓ ${esc(toast)}</div>`:'')+(note?`<div class="note">${esc(note)}</div>`:'');
+  $('#app').innerHTML=`<div class="logo">${LOGO}EduPulse<button class="tg" data-a="theme" aria-label="Light or night mode">◐</button></div>`+n+(v==='login'?login():v==='admin'?adminV():steps()+studentV());
+}
+function login(){const adm=tab==='Admin';
+  return`<div class="login"><div class="card">${LOGO}<h1>Welcome back</h1><div class="mut">Show how well you understood today’s lesson.</div>
+  <div class="tabs">${['School','Admin'].map(t=>`<button data-a="tab" data-v="${t}" class="${tab===t?'on':''}">${t}</button>`).join('')}</div>
+  <input id="id" ${adm?'type="email"':''} placeholder="${adm?'Admin email':'nurafshonpm'}" autocomplete="username" autocapitalize="off"><input id="pw" type="password" placeholder="Password" autocomplete="current-password"><button class="go" data-a="signin">Sign in</button></div></div>`}
+const steps=()=>{const i={sgrades:0,sstudents:1,srate:2}[v];return`<div class="steps">${['Grade','Name','Rate'].map((s,k)=>`<span class="${k<i?'dn':k===i?'on':''}"><i>${k<i?'✓':k+1}</i>${s}</span>`).join('')}</div>`};
+function studentV(){
+  const top=(t,back)=>`<div class="top"><div><h2>${t}</h2><span class="mut">${v==='srate'?esc(me.name):'Presidential School in Nurafshon'}</span></div><div>${back?`<button data-a="back" data-v="${back}">← Back</button> `:''}<button data-a="out">Sign out</button></div></div>`;
+  if(v==='sgrades')return`<div class="card">${top('Choose your grade')}${grades.length?`<div class="grid">${grades.map(g=>`<button class="big" data-a="grade" data-v="${g.id}">${esc(g.label)}<small>${students.filter(s=>s.grade_id===g.id).length} students</small></button>`).join('')}</div>`:'<p class="mut">Your teacher has not added any grades yet.</p>'}</div>`;
+  if(v==='sstudents'){const l=students.filter(s=>s.grade_id===sel.g);
+    return`<div class="card">${top('Grade '+esc(gl(sel.g))+' — find yourself','sgrades')}<div class="grid">${l.map(s=>`<button class="big" data-a="me" data-v="${s.id}">${esc(s.name)}</button>`).join('')||'<p class="mut">No students in this grade.</p>'}</div></div>`}
+  return`<div class="card">${top('Rate today’s lesson','sstudents')}<p class="mut">Today: ${new Date().toLocaleDateString()}</p><p><b>Subject</b></p>
+  ${subjects.length?`<div class="grid" style="margin:0 0 14px">${subjects.map(s=>`<button class="big ${sel.sub===s.id?'on':''}" style="padding:12px 16px;font-size:16px" data-a="sub" data-v="${s.id}">${esc(s.name)}</button>`).join('')}</div>`:'<p class="mut">No subjects yet. Ask your teacher.</p>'}
+  <p><b>How was the lesson?</b></p><div class="stars">${[1,2,3,4,5].map(i=>`<button data-a="star" data-v="${i}" class="${sel.star>=i?'on':''}">★</button>`).join('')}</div>
+  <p><b>How well did you understand it?</b></p>${L.map((x,i)=>`<button class="lv ${sel.lvl===i?'on':''}" style="border-left-color:var(${x[2]})" data-a="lvl" data-v="${i}"><span class="d" style="background:var(${x[2]})"></span><span><b>${x[0]}</b><span class="mut">${x[1]}</span></span></button>`).join('')}
+  <textarea id="cm" rows="2" placeholder="Comment (optional)">${esc(sel.cm)}</textarea><button class="pri" data-a="send">Send</button></div>`}
+function adminV(){
+  const tb=['grades','subjects','students','results'].map(t=>`<button data-a="at" data-v="${t}" class="${at===t?'pri':''}">${t[0].toUpperCase()+t.slice(1)}</button>`).join('');
+  const chips=(a,k,del)=>a.map(x=>`<span class="card chip">${esc(x[k])} <button data-a="${del}" data-v="${x.id}" style="padding:0 6px;min-height:0">✕</button></span>`).join('');
+  let b='';
+  if(at==='grades')b=`<h2>Grades</h2><p class="mut">Choose which grades students will see.</p>${chips(grades,'label','delg')}<div class="row" style="margin-top:12px"><button class="pri" data-a="addall">Add grades 5–11</button><input id="gn" placeholder="Custom, e.g. 7A" style="margin:0"><button data-a="addg">Add</button></div>`;
+  if(at==='subjects')b=`<h2>Subjects</h2><p class="mut">Students choose one of these when they rate a lesson.</p>${chips(subjects,'name','delsub')}<div class="row" style="margin-top:12px"><button class="pri" data-a="addsubs">Add common subjects</button><input id="sn" placeholder="New subject" style="margin:0"><button data-a="addsub">Add</button></div>`;
+  if(at==='students')b=`<h2>Students</h2><div class="row"><textarea id="nm" rows="3" placeholder="Full names, one per line"></textarea><select id="gs">${grades.map(g=>`<option value="${g.id}">${esc(g.label)}</option>`).join('')}</select></div><button class="pri" data-a="addst">Add students</button>
+  <div class="w" style="margin-top:16px"><table><tr><th>Grade</th><th>Name</th><th></th></tr>${[...students].sort((a,b)=>gl(a.grade_id).localeCompare(gl(b.grade_id),'en',{numeric:true})||a.name.localeCompare(b.name)).map(s=>`<tr><td>${esc(gl(s.grade_id))}</td><td>${esc(s.name)}</td><td><button data-a="delst" data-v="${s.id}" style="min-height:0">✕</button></td></tr>`).join('')}</table></div>`;
+  if(at==='results'){
+    const r=ratings.filter(x=>(!flt.g||x.grade_id===flt.g)&&(!flt.d||x.rated_on===flt.d)&&(!flt.s||x.subject_name===flt.s)),G={};
+    r.forEach(x=>{const k=x.grade_id+'|'+x.rated_on+'|'+x.subject_name;(G[k]=G[k]||[]).push(x)});
+    const S=Object.values(G).map(a=>({a,p:a.reduce((s,x)=>s+x.level*25+12.5,0)/a.length,st:a.reduce((s,x)=>s+x.stars,0)/a.length})).sort((x,y)=>y.a[0].rated_on.localeCompare(x.a[0].rated_on)||x.p-y.p);
+    const bd=i=>`<span class="bd" style="background:var(${L[i][2]})">${L[i][0]}</span>`;
+    b=`<h2>Results</h2><div class="row"><select id="fg"><option value="">All grades</option>${grades.map(g=>`<option value="${g.id}" ${flt.g===g.id?'selected':''}>${esc(g.label)}</option>`).join('')}</select><select id="fs"><option value="">All subjects</option>${subjects.map(s=>`<option value="${esc(s.name)}" ${flt.s===s.name?'selected':''}>${esc(s.name)}</option>`).join('')}</select><input id="fd" type="date" value="${flt.d}"></div>
+    <div class="stats"><div><b>${r.length}</b><span>answers</span></div><div><b>${r.length?Math.round(r.reduce((s,x)=>s+x.level*25+12.5,0)/r.length):0}%</b><span>avg understanding</span></div><div><b>${r.length?(r.reduce((s,x)=>s+x.stars,0)/r.length).toFixed(1):'–'}</b><span>avg stars</span></div></div>
+    <h3>Each day by grade and subject</h3><div class="w"><table><tr><th>Date</th><th>Grade</th><th>Subject</th><th>Answers</th><th>Understanding</th><th>★</th></tr>${S.map(s=>{const x=s.a[0],i=Math.min(3,Math.floor(s.p/25));return`<tr><td>${x.rated_on}</td><td>${esc(gl(x.grade_id))}</td><td>${esc(x.subject_name)}</td><td>${s.a.length}</td><td><div class="bar"><i style="width:${s.p}%;background:var(${L[i][2]})"></i></div>${Math.round(s.p)}%</td><td>${s.st.toFixed(1)}</td></tr>`}).join('')||'<tr><td colspan="6" class="mut">No answers yet.</td></tr>'}</table></div>
+    <h3>All answers</h3><div class="w"><table><tr><th>Date</th><th>Time</th><th>Grade</th><th>Student</th><th>Subject</th><th>★</th><th>Understood</th><th>Comment</th></tr>${r.map(x=>`<tr><td>${x.rated_on}</td><td>${new Date(x.created_at).toTimeString().slice(0,5)}</td><td>${esc(gl(x.grade_id))}</td><td>${esc(x.student_name)}</td><td>${esc(x.subject_name)}</td><td>${x.stars}</td><td>${bd(x.level)}</td><td>${esc(x.comment)}</td></tr>`).join('')}</table></div>`}
+  return`<div class="card"><div class="top"><h2>Admin panel</h2><button data-a="out">Sign out</button></div><div class="tbar">${tb}</div>${b}</div>`}
+const A={
+ theme(){const d=document.documentElement,c=d.dataset.theme||(matchMedia('(prefers-color-scheme:light)').matches?'light':'dark'),n=c==='light'?'dark':'light';d.dataset.theme=n;try{localStorage.setItem('ep-theme',n)}catch(e){}},
+ tab:x=>{tab=x;note='';render(true)},
+ async signin(){const id=$('#id').value.trim(),pw=$('#pw').value;if(!id||!pw)return say('Enter ID and password');
+  if(tab==='Admin'){const{error}=await sb.auth.signInWithPassword({email:id,password:pw});if(error)return say('Wrong admin email or password');note='';v='admin';await Promise.all([load(),loadR()])}
+  else{if(id.toLowerCase()!==SCHOOL_ID||pw!==SCHOOL_PW)return say('Wrong school ID or password');note='';v='sgrades';await load()}
+  render(true)},
+ async out(){await sb.auth.signOut();me=null;sel={};ratings=[];v='login';note='';render(true)},
+ grade:x=>{sel={g:x};v='sstudents';render(true)},
+ me:x=>{me=students.find(s=>s.id===x);if(me){v='srate';render(true)}},
+ back:x=>{v=x;render(true)},
+ sub:x=>{sel.cm=$('#cm')?.value;sel.sub=x;render(true)},
+ star:x=>{sel.cm=$('#cm')?.value;sel.star=+x;render(true)},
+ lvl:x=>{sel.cm=$('#cm')?.value;sel.lvl=+x;render(true)},
+ async send(){sel.cm=$('#cm').value.trim();if(!sel.sub||sel.star==null||sel.lvl==null)return say('Please choose the subject, stars and how well you understood');
+  const{error}=await sb.from('ratings').insert({student_id:me.id,grade_id:me.grade_id,student_name:me.name,subject_id:sel.sub,subject_name:(subjects.find(s=>s.id===sel.sub)||{}).name||'',stars:sel.star,level:sel.lvl,comment:sel.cm||''});
+  if(error)return say(error.code==='23505'?'You already rated this subject today.':'Could not send: '+error.message);
+  const nm=me.name;sel={};me=null;v='sgrades';note='';toast=nm+' completed rating';render(true);clearTimeout(tt);tt=setTimeout(()=>{toast='';render(true)},4000)},
+ at:x=>{at=x;note='';render(true)},
+ addall:()=>db(sb.from('grades').upsert([5,6,7,8,9,10,11].map(i=>({label:''+i,sort:i})),{onConflict:'label'})),
+ addg:()=>{const l=$('#gn').value.trim();if(l)return db(sb.from('grades').insert({label:l,sort:parseFloat(l)||99}))},
+ delg:x=>{if(confirm('Delete this grade and all its students?'))return db(sb.from('grades').delete().eq('id',x))},
+ addsubs:()=>db(sb.from('subjects').upsert(['English','Mathematics','Russian','Uzbek','Physics','Chemistry','Biology','History','Geography','Informatics'].map(name=>({name})),{onConflict:'name'})),
+ addsub:()=>{const n=$('#sn').value.trim();if(n)return db(sb.from('subjects').insert({name:n}))},
+ delsub:x=>{if(confirm('Delete this subject?'))return db(sb.from('subjects').delete().eq('id',x))},
+ async addst(){const list=$('#nm').value.split('\n').map(x=>x.trim()).filter(Boolean),g=$('#gs').value;if(!list.length||!g)return say('Enter at least one name and choose a grade');
+  if(await db(sb.from('students').insert(list.map(name=>({name,grade_id:g})))))say('Added '+list.length+' student(s).')},
+ delst:x=>{if(confirm('Delete this student?'))return db(sb.from('students').delete().eq('id',x))}
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;A[b.dataset.a]?.(b.dataset.v)});
+document.addEventListener('change',e=>{const m={fg:'g',fd:'d',fs:'s'}[e.target.id];if(m){flt[m]=e.target.value;render(true)}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='pw')A.signin()});
+(async()=>{try{const t=localStorage.getItem('ep-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}
+ render(true);
+ try{const{data}=await sb.auth.getSession();if(data.session){v='admin';await Promise.all([load(),loadR()])}}catch(e){note='Connection problem: '+e.message}
+ render(true)})();
+</script></body></html>
