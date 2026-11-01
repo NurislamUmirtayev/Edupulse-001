@@ -50,6 +50,8 @@ button.pri,.go{background:linear-gradient(135deg,#a78bfa,#6d3df0);color:#ffffff;
 .rt{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}.st{color:var(--y);font-weight:700}
 .cm{margin:4px 0 10px;padding:10px 14px;border-left:3px solid var(--co);background:var(--card);border-radius:0 12px 12px 0}
 .pl{display:flex;flex-direction:column;gap:6px}.pr{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 6px 6px 14px;background:var(--bg);border:1px solid var(--ln);border-radius:12px}
+.no{font-style:normal;display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px;background:var(--card);color:var(--mut);font-size:12px;font-weight:700;margin-right:10px}
+@media (min-width:760px){.pl{display:grid;grid-template-columns:1fr 1fr}}
 </style></head><body><main id="app"></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
@@ -95,7 +97,11 @@ function adminV(){
   let b='';
   if(at==='grades')b=`<h2>🏫 Grades</h2><p class="mut">Choose which grades students will see.</p>${chips(grades,'label','delg')}<div class="row" style="margin-top:12px"><button class="pri" data-a="addall">Add grades 5–11</button><input id="gn" placeholder="Custom, e.g. 7A" style="margin:0"><button data-a="addg">Add</button></div>`;
   if(at==='subjects')b=`<h2>📖 Subjects</h2><p class="mut">Students choose one of these when they rate a lesson.</p>${chips(subjects,'name','delsub')}<div class="row" style="margin-top:12px"><button class="pri" data-a="addsubs">Add common subjects</button><input id="sn" placeholder="New subject" style="margin:0"><button data-a="addsub">Add</button></div>`;
-  if(at==='students')b=`<h2>🎓 Students</h2><p class="mut">Add names, one per line. ${students.length} students in total.</p><div class="row"><textarea id="nm" rows="3" placeholder="Full names, one per line"></textarea><select id="gs">${grades.map(g=>`<option value="${g.id}">${esc(g.label)}</option>`).join('')}</select></div><button class="pri" data-a="addst">Add students</button>${grades.map(g=>{const l=students.filter(s=>s.grade_id===g.id);return l.length?`<h3>${esc(g.label)} <span class="mut">· ${l.length} students</span></h3><div class="pl">${l.map(s=>`<div class="pr"><span>${esc(s.name)}</span><button data-a="delst" data-v="${s.id}" style="min-height:0">✕</button></div>`).join('')}</div>`:''}).join('')}`;
+  if(at==='students'){const sg=flt.sg||'',gs=sg?grades.filter(g=>g.id===sg):grades;
+    b=`<h2>🎓 Students</h2><p class="mut">${students.length} students in ${grades.length} grades. Pick a grade to see only its students.</p>
+    <div class="tbar"><button data-a="sg" data-v="" class="${sg?'':'pri'}">All · ${students.length}</button>${grades.map(g=>`<button data-a="sg" data-v="${g.id}" class="${sg===g.id?'pri':''}">${esc(g.label)} · ${students.filter(s=>s.grade_id===g.id).length}</button>`).join('')}</div>
+    <div class="card" style="padding:16px;margin-bottom:8px"><b>➕ Add students</b><div class="row" style="margin-top:10px"><textarea id="nm" rows="3" placeholder="Full names, one per line"></textarea><select id="gs">${grades.map(g=>`<option value="${g.id}" ${sg===g.id?'selected':''}>${esc(g.label)}</option>`).join('')}</select></div><button class="pri" data-a="addst">Add students</button></div>
+    ${gs.map(g=>{const l=students.filter(s=>s.grade_id===g.id);return`<h3>🏫 ${esc(g.label)} <span class="mut">· ${l.length} students</span></h3>`+(l.length?`<div class="pl">${l.map((s,i)=>`<div class="pr"><span><i class="no">${i+1}</i>${esc(s.name)}</span><button data-a="delst" data-v="${s.id}" style="min-height:0;padding:4px 10px">✕</button></div>`).join('')}</div>`:'<p class="mut">No students yet.</p>')}).join('')}`}
   if(at==='results'){
     const loc=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
     const cut=flt.r==='today'?loc(new Date()):flt.r==='week'?loc(new Date(Date.now()-6*864e5)):flt.r==='month'?loc(new Date(Date.now()-29*864e5)):'';
@@ -117,6 +123,7 @@ async function shareText(t){try{if(navigator.share){await navigator.share({text:
 const A={
  theme(){const d=document.documentElement,c=d.dataset.theme||(matchMedia('(prefers-color-scheme:light)').matches?'light':'dark'),n=c==='light'?'dark':'light';d.dataset.theme=n;try{localStorage.setItem('ep-theme',n)}catch(e){}},
  range:x=>{flt.r=x;render(true)},
+ sg:x=>{flt.sg=x;render(true)},
  onlyc:()=>{flt.c=flt.c?0:1;render(true)},
  share(x){const a=ratings.find(r=>r.id===x);if(a)shareText(`📚 EduPulse feedback\nGrade ${gl(a.grade_id)} · ${a.subject_name} · ${a.rated_on}\nStudent: ${a.student_name}\nLesson ★${a.stars} · Understood: ${L[a.level][0]}\nComment: ${a.comment}`)},
  sharesum(){const{r,S}=cur,P=r.length?r.reduce((s,x)=>s+x.level*25+12.5,0)/r.length:0;shareText(`📊 EduPulse report\n${r.length} answers · ${Math.round(P)}% understood\n\n`+S.map(s=>`• ${s.a[0].subject_name} (Grade ${gl(s.a[0].grade_id)}): ${Math.round(s.p)}% understood, ★${s.st.toFixed(1)}, ${s.a.length} answers`).join('\n')+'\n\n💬 Comments\n'+(r.filter(x=>x.comment).slice(0,30).map(x=>`• ${x.student_name} (${gl(x.grade_id)}, ${x.subject_name}): “${x.comment}”`).join('\n')||'None'))},
