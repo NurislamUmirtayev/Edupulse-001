@@ -52,7 +52,39 @@ button.pri,.go{background:linear-gradient(135deg,#a78bfa,#6d3df0);color:#ffffff;
 .pl{display:flex;flex-direction:column;gap:6px}.pr{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 6px 6px 14px;background:var(--bg);border:1px solid var(--ln);border-radius:12px}
 .no{font-style:normal;display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px;background:var(--card);color:var(--mut);font-size:12px;font-weight:700;margin-right:10px}
 @media (min-width:760px){.pl{display:grid;grid-template-columns:1fr 1fr}}
-</style></head><body><main id="app"></main>
+
+/* ---- 3D look ---- */
+.orbs{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.orbs i{position:absolute;border-radius:50%;opacity:.5;background:radial-gradient(circle at 30% 25%,#fffa 0,#fff0 28%),radial-gradient(circle at 35% 30%,#b9a4ff,#7c4dff 50%,#2b1670 100%);box-shadow:inset -14px -18px 30px #0005,0 40px 60px -30px #6d3df099;animation:fl 9s ease-in-out infinite}
+.orbs i:nth-child(1){width:240px;height:240px;top:-70px;right:-60px}
+.orbs i:nth-child(2){width:150px;height:150px;bottom:12%;left:-50px;background:radial-gradient(circle at 30% 25%,#fffa 0,#fff0 28%),radial-gradient(circle at 35% 30%,#7ee8da,#14a0a6 55%,#082a40 100%);animation-delay:-3s}
+.orbs i:nth-child(3){width:90px;height:90px;bottom:-20px;right:18%;animation-delay:-6s}
+@keyframes fl{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-22px) rotate(6deg)}}
+@media (prefers-color-scheme:light){.orbs i{opacity:.4}}:root[data-theme=light] .orbs i{opacity:.4}:root[data-theme=dark] .orbs i{opacity:.5}
+.card{background:color-mix(in srgb,var(--card) 88%,transparent);box-shadow:var(--sh),inset 0 1px 0 #ffffff2e,inset 0 -2px 0 #0000001a}
+main>.card,.login>.card{-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.login>.card,.gc,.stats>div{transition:transform .15s ease-out;will-change:transform}
+.gc,.fc,.pr,.stats>div{box-shadow:0 4px 0 var(--ln),0 18px 26px -20px #0007,inset 0 1px 0 #ffffff1f}
+input,select,textarea{box-shadow:inset 0 2px 5px #00000026}
+button{box-shadow:0 3px 0 var(--ln),0 10px 16px -12px #0008}
+button:active:not(:disabled){transform:translateY(3px)!important;box-shadow:0 0 0 var(--ln)}
+button.pri,.go{box-shadow:0 5px 0 #4a1fc2,0 16px 24px -10px #6d3df0aa,inset 0 1px 0 #ffffff55}
+button.pri:active:not(:disabled),.go:active{box-shadow:0 1px 0 #4a1fc2,0 6px 12px -6px #6d3df0aa;transform:translateY(4px)!important}
+.tabs button,.stars button{box-shadow:none}.tabs button.on{box-shadow:0 3px 0 #4a1fc2,0 8px 14px -8px #6d3df0}
+.big,.lv{box-shadow:0 4px 0 var(--ln),0 14px 20px -16px #0008}.big.on,.lv.on{box-shadow:0 4px 0 #4a1fc2,0 14px 22px -14px #6d3df0}
+.tbar{padding:2px 2px 12px}
+.bar i{box-shadow:inset 0 2px 0 #ffffff55,inset 0 -3px 0 #0003}
+.bd{box-shadow:0 2px 0 #0003,inset 0 1px 0 #ffffff66}
+.lv span.d{box-shadow:inset -3px -4px 6px #0004,inset 2px 2px 4px #fff8,0 3px 6px #0004}
+.stars button.on{text-shadow:0 2px 0 #b8860b,0 8px 14px #f2cf4a99;transform:translateY(-2px) scale(1.1)}
+.steps i{box-shadow:0 2px 0 #0003,inset 0 1px 0 #fff5}
+.lg{filter:drop-shadow(0 10px 14px #6d3df077)}
+.login .lg{animation:sp 7s ease-in-out infinite}
+@keyframes sp{0%,100%{transform:perspective(500px) rotateY(-20deg) rotateX(4deg)}50%{transform:perspective(500px) rotateY(20deg) rotateX(-4deg) translateY(-4px)}}
+.logo .lg{animation:fl 6s ease-in-out infinite}
+@media (max-width:560px){.orbs i:nth-child(1){width:170px;height:170px}.orbs i:nth-child(2){display:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><div class="orbs"><i></i><i></i><i></i></div><main id="app"></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 const SB_URL='https://mpdzpznfntyiuhsztupm.supabase.co';
@@ -154,6 +186,7 @@ const A={
   if(await db(sb.from('students').insert(list.map(name=>({name,grade_id:g})))))say('Added '+list.length+' student(s).')},
  delst:x=>{if(confirm('Delete this student?'))return db(sb.from('students').delete().eq('id',x))}
 };
+document.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const t=e.target.closest('.login>.card,.gc,.stats>div');document.querySelectorAll('.tilt').forEach(x=>{if(x!==t){x.style.transform='';x.classList.remove('tilt')}});if(!t)return;const r=t.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;t.classList.add('tilt');t.style.transform=`perspective(900px) rotateX(${(-y*7).toFixed(2)}deg) rotateY(${(x*9).toFixed(2)}deg)`});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;A[b.dataset.a]?.(b.dataset.v)});
 document.addEventListener('change',e=>{const m={fg:'g',fd:'d',fs:'s'}[e.target.id];if(m){flt[m]=e.target.value;render(true)}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='pw')A.signin()});
