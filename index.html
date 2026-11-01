@@ -40,6 +40,7 @@ button.pri,.go{background:linear-gradient(135deg,#a78bfa,#6d3df0);color:#ffffff;
 @media (min-width:900px){main{max-width:980px;padding:36px 24px 64px}.card{padding:30px}.big{padding:20px 24px;font-size:19px}.stats b{font-size:30px}}
 @media (max-width:560px){main{padding:14px 12px 40px}.card{padding:18px;border-radius:20px}.row{flex-direction:column}.row>*{min-width:0;width:100%}.stats{gap:8px}.stats div{padding:10px}.stats b{font-size:20px}.stats span{font-size:12px}td,th{padding:8px 6px;font-size:13px}.steps span{font-size:12px;padding:6px;gap:6px}.login{margin-top:3vh}.logo{font-size:21px}}
 .lg{width:46px;height:auto;flex:none;display:block}.login .lg{width:96px;margin:0 0 8px}.logo{gap:8px}
+.date{display:inline-block;margin:0 0 4px;padding:6px 14px;border-radius:99px;background:var(--bg);border:1px solid var(--ln);color:var(--co);font-weight:700;font-size:14px}
 </style></head><body><main id="app"></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
@@ -70,7 +71,7 @@ function login(){const adm=tab==='Admin';
 const steps=()=>{const i={sgrades:0,sstudents:1,srate:2}[v];return`<div class="steps">${['Grade','Name','Rate'].map((s,k)=>`<span class="${k<i?'dn':k===i?'on':''}"><i>${k<i?'✓':k+1}</i>${s}</span>`).join('')}</div>`};
 function studentV(){
   const top=(t,back)=>`<div class="top"><div><h2>${t}</h2><span class="mut">${v==='srate'?esc(me.name):'Presidential School in Nurafshon'}</span></div><div>${back?`<button data-a="back" data-v="${back}">← Back</button> `:''}<button data-a="out">Sign out</button></div></div>`;
-  if(v==='sgrades')return`<div class="card">${top('Choose your grade')}${grades.length?`<div class="grid">${grades.map(g=>`<button class="big" data-a="grade" data-v="${g.id}">${esc(g.label)}<small>${students.filter(s=>s.grade_id===g.id).length} students</small></button>`).join('')}</div>`:'<p class="mut">Your teacher has not added any grades yet.</p>'}</div>`;
+  if(v==='sgrades')return`<div class="card">${top('Choose your grade')}<div class="date">📅 ${new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</div>${grades.length?`<div class="grid">${grades.map(g=>`<button class="big" data-a="grade" data-v="${g.id}">${esc(g.label)}<small>${students.filter(s=>s.grade_id===g.id).length} students</small></button>`).join('')}</div>`:'<p class="mut">Your teacher has not added any grades yet.</p>'}</div>`;
   if(v==='sstudents'){const l=students.filter(s=>s.grade_id===sel.g);
     return`<div class="card">${top('Grade '+esc(gl(sel.g))+' — find yourself','sgrades')}<div class="grid">${l.map(s=>`<button class="big" data-a="me" data-v="${s.id}">${esc(s.name)}</button>`).join('')||'<p class="mut">No students in this grade.</p>'}</div></div>`}
   return`<div class="card">${top('Rate today’s lesson','sstudents')}<p class="mut">Today: ${new Date().toLocaleDateString()}</p><p><b>Subject</b></p>
