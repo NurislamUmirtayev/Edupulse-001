@@ -41,6 +41,15 @@ button.pri,.go{background:linear-gradient(135deg,#a78bfa,#6d3df0);color:#ffffff;
 @media (max-width:560px){main{padding:14px 12px 40px}.card{padding:18px;border-radius:20px}.row{flex-direction:column}.row>*{min-width:0;width:100%}.stats{gap:8px}.stats div{padding:10px}.stats b{font-size:20px}.stats span{font-size:12px}td,th{padding:8px 6px;font-size:13px}.steps span{font-size:12px;padding:6px;gap:6px}.login{margin-top:3vh}.logo{font-size:21px}}
 .lg{width:46px;height:auto;flex:none;display:block}.login .lg{width:96px;margin:0 0 8px}.logo{gap:8px}
 .date{display:inline-block;margin:0 0 4px;padding:6px 14px;border-radius:99px;background:var(--bg);border:1px solid var(--ln);color:var(--co);font-weight:700;font-size:14px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--mut);margin:0 0 12px}.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+.gcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.gc,.fc{background:var(--bg);border:1px solid var(--ln);border-radius:18px;padding:16px}.fc{margin-bottom:10px}
+.gh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px}.gh b{font-size:17px}
+.bar.big{height:14px;border-radius:8px;margin-bottom:8px}.gm{display:flex;justify-content:space-between;align-items:baseline;gap:8px;color:var(--mut);font-size:14px}.gm b{color:var(--ink);font-size:22px}
+.dist{display:flex;height:6px;border-radius:4px;overflow:hidden;gap:2px;margin-top:10px}.dist i{display:block}
+.rt{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}.st{color:var(--y);font-weight:700}
+.cm{margin:4px 0 10px;padding:10px 14px;border-left:3px solid var(--co);background:var(--card);border-radius:0 12px 12px 0}
+.pl{display:flex;flex-direction:column;gap:6px}.pr{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 6px 6px 14px;background:var(--bg);border:1px solid var(--ln);border-radius:12px}
 </style></head><body><main id="app"></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
@@ -53,7 +62,7 @@ const LOGO=`<svg class="lg" viewBox="0 0 240 200" aria-hidden="true"><defs><line
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const L=[['0–25%','Barely understood','--r'],['25–50%','Partly understood','--o'],['50–75%','Well understood','--y'],['75–100%','Fully understood','--g']];
-let grades=[],subjects=[],students=[],ratings=[],v='login',tab='School',me=null,sel={},at='grades',flt={g:'',d:'',s:''},note='',toast='',tt;
+let cur={r:[],S:[]},grades=[],subjects=[],students=[],ratings=[],v='login',tab='School',me=null,sel={},at='results',flt={g:'',d:'',s:'',r:'all',c:0},note='',toast='',tt;
 const gl=id=>(grades.find(g=>g.id===id)||{}).label||'?';
 const say=m=>{note=m;render(true)};
 async function load(){const[g,s,t]=await Promise.all([sb.from('grades').select('*').order('sort').order('label'),sb.from('subjects').select('*').order('name'),sb.from('students').select('*').order('name')]);const e=g.error||s.error||t.error;if(e){note='Connection problem: '+e.message;return}grades=g.data;subjects=s.data;students=t.data}
@@ -80,25 +89,37 @@ function studentV(){
   <p><b>How well did you understand it?</b></p>${L.map((x,i)=>`<button class="lv ${sel.lvl===i?'on':''}" style="border-left-color:var(${x[2]})" data-a="lvl" data-v="${i}"><span class="d" style="background:var(${x[2]})"></span><span><b>${x[0]}</b><span class="mut">${x[1]}</span></span></button>`).join('')}
   <textarea id="cm" rows="2" placeholder="Comment (optional)">${esc(sel.cm)}</textarea><button class="pri" data-a="send">Send</button></div>`}
 function adminV(){
-  const tb=['grades','subjects','students','results'].map(t=>`<button data-a="at" data-v="${t}" class="${at===t?'pri':''}">${t[0].toUpperCase()+t.slice(1)}</button>`).join('');
+  const T=[['results','📊','Results'],['students','🎓','Students'],['grades','🏫','Grades'],['subjects','📖','Subjects']];
+  const tb=T.map(([t,i,n])=>`<button data-a="at" data-v="${t}" class="${at===t?'pri':''}">${i} ${n}</button>`).join('');
   const chips=(a,k,del)=>a.map(x=>`<span class="card chip">${esc(x[k])} <button data-a="${del}" data-v="${x.id}" style="padding:0 6px;min-height:0">✕</button></span>`).join('');
   let b='';
-  if(at==='grades')b=`<h2>Grades</h2><p class="mut">Choose which grades students will see.</p>${chips(grades,'label','delg')}<div class="row" style="margin-top:12px"><button class="pri" data-a="addall">Add grades 5–11</button><input id="gn" placeholder="Custom, e.g. 7A" style="margin:0"><button data-a="addg">Add</button></div>`;
-  if(at==='subjects')b=`<h2>Subjects</h2><p class="mut">Students choose one of these when they rate a lesson.</p>${chips(subjects,'name','delsub')}<div class="row" style="margin-top:12px"><button class="pri" data-a="addsubs">Add common subjects</button><input id="sn" placeholder="New subject" style="margin:0"><button data-a="addsub">Add</button></div>`;
-  if(at==='students')b=`<h2>Students</h2><div class="row"><textarea id="nm" rows="3" placeholder="Full names, one per line"></textarea><select id="gs">${grades.map(g=>`<option value="${g.id}">${esc(g.label)}</option>`).join('')}</select></div><button class="pri" data-a="addst">Add students</button>
-  <div class="w" style="margin-top:16px"><table><tr><th>Grade</th><th>Name</th><th></th></tr>${[...students].sort((a,b)=>gl(a.grade_id).localeCompare(gl(b.grade_id),'en',{numeric:true})||a.name.localeCompare(b.name)).map(s=>`<tr><td>${esc(gl(s.grade_id))}</td><td>${esc(s.name)}</td><td><button data-a="delst" data-v="${s.id}" style="min-height:0">✕</button></td></tr>`).join('')}</table></div>`;
+  if(at==='grades')b=`<h2>🏫 Grades</h2><p class="mut">Choose which grades students will see.</p>${chips(grades,'label','delg')}<div class="row" style="margin-top:12px"><button class="pri" data-a="addall">Add grades 5–11</button><input id="gn" placeholder="Custom, e.g. 7A" style="margin:0"><button data-a="addg">Add</button></div>`;
+  if(at==='subjects')b=`<h2>📖 Subjects</h2><p class="mut">Students choose one of these when they rate a lesson.</p>${chips(subjects,'name','delsub')}<div class="row" style="margin-top:12px"><button class="pri" data-a="addsubs">Add common subjects</button><input id="sn" placeholder="New subject" style="margin:0"><button data-a="addsub">Add</button></div>`;
+  if(at==='students')b=`<h2>🎓 Students</h2><p class="mut">Add names, one per line. ${students.length} students in total.</p><div class="row"><textarea id="nm" rows="3" placeholder="Full names, one per line"></textarea><select id="gs">${grades.map(g=>`<option value="${g.id}">${esc(g.label)}</option>`).join('')}</select></div><button class="pri" data-a="addst">Add students</button>${grades.map(g=>{const l=students.filter(s=>s.grade_id===g.id);return l.length?`<h3>${esc(g.label)} <span class="mut">· ${l.length} students</span></h3><div class="pl">${l.map(s=>`<div class="pr"><span>${esc(s.name)}</span><button data-a="delst" data-v="${s.id}" style="min-height:0">✕</button></div>`).join('')}</div>`:''}).join('')}`;
   if(at==='results'){
-    const r=ratings.filter(x=>(!flt.g||x.grade_id===flt.g)&&(!flt.d||x.rated_on===flt.d)&&(!flt.s||x.subject_name===flt.s)),G={};
-    r.forEach(x=>{const k=x.grade_id+'|'+x.rated_on+'|'+x.subject_name;(G[k]=G[k]||[]).push(x)});
-    const S=Object.values(G).map(a=>({a,p:a.reduce((s,x)=>s+x.level*25+12.5,0)/a.length,st:a.reduce((s,x)=>s+x.stars,0)/a.length})).sort((x,y)=>y.a[0].rated_on.localeCompare(x.a[0].rated_on)||x.p-y.p);
-    const bd=i=>`<span class="bd" style="background:var(${L[i][2]})">${L[i][0]}</span>`;
-    b=`<h2>Results</h2><div class="row"><select id="fg"><option value="">All grades</option>${grades.map(g=>`<option value="${g.id}" ${flt.g===g.id?'selected':''}>${esc(g.label)}</option>`).join('')}</select><select id="fs"><option value="">All subjects</option>${subjects.map(s=>`<option value="${esc(s.name)}" ${flt.s===s.name?'selected':''}>${esc(s.name)}</option>`).join('')}</select><input id="fd" type="date" value="${flt.d}"></div>
-    <div class="stats"><div><b>${r.length}</b><span>answers</span></div><div><b>${r.length?Math.round(r.reduce((s,x)=>s+x.level*25+12.5,0)/r.length):0}%</b><span>avg understanding</span></div><div><b>${r.length?(r.reduce((s,x)=>s+x.stars,0)/r.length).toFixed(1):'–'}</b><span>avg stars</span></div></div>
-    <h3>Each day by grade and subject</h3><div class="w"><table><tr><th>Date</th><th>Grade</th><th>Subject</th><th>Answers</th><th>Understanding</th><th>★</th></tr>${S.map(s=>{const x=s.a[0],i=Math.min(3,Math.floor(s.p/25));return`<tr><td>${x.rated_on}</td><td>${esc(gl(x.grade_id))}</td><td>${esc(x.subject_name)}</td><td>${s.a.length}</td><td><div class="bar"><i style="width:${s.p}%;background:var(${L[i][2]})"></i></div>${Math.round(s.p)}%</td><td>${s.st.toFixed(1)}</td></tr>`}).join('')||'<tr><td colspan="6" class="mut">No answers yet.</td></tr>'}</table></div>
-    <h3>All answers</h3><div class="w"><table><tr><th>Date</th><th>Time</th><th>Grade</th><th>Student</th><th>Subject</th><th>★</th><th>Understood</th><th>Comment</th></tr>${r.map(x=>`<tr><td>${x.rated_on}</td><td>${new Date(x.created_at).toTimeString().slice(0,5)}</td><td>${esc(gl(x.grade_id))}</td><td>${esc(x.student_name)}</td><td>${esc(x.subject_name)}</td><td>${x.stars}</td><td>${bd(x.level)}</td><td>${esc(x.comment)}</td></tr>`).join('')}</table></div>`}
-  return`<div class="card"><div class="top"><h2>Admin panel</h2><button data-a="out">Sign out</button></div><div class="tbar">${tb}</div>${b}</div>`}
+    const loc=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+    const cut=flt.r==='today'?loc(new Date()):flt.r==='week'?loc(new Date(Date.now()-6*864e5)):flt.r==='month'?loc(new Date(Date.now()-29*864e5)):'';
+    const r=ratings.filter(x=>(!flt.g||x.grade_id===flt.g)&&(!flt.s||x.subject_name===flt.s)&&(!cut||x.rated_on>=cut));
+    const pc=a=>a.reduce((s,x)=>s+x.level*25+12.5,0)/a.length,sa=a=>a.reduce((s,x)=>s+x.stars,0)/a.length,ci=p=>Math.min(3,Math.floor(p/25)),W=['Needs help','Partly','Good','Excellent'];
+    const G={};r.forEach(x=>{const k=x.grade_id+'|'+x.subject_name;(G[k]=G[k]||[]).push(x)});
+    const S=Object.values(G).map(a=>({a,p:pc(a),st:sa(a)})).sort((x,y)=>x.p-y.p);cur={r,S};
+    const bad=S.filter(s=>s.p<50).length,P=r.length?pc(r):0,feed=r.filter(x=>!flt.c||x.comment);
+    const seg=[['all','All time'],['today','Today'],['week','7 days'],['month','30 days']].map(([k,n])=>`<button data-a="range" data-v="${k}" class="${flt.r===k?'pri':''}">${n}</button>`).join('');
+    b=`<h2>📊 Results</h2><p class="mut">How well students understood their lessons. The weakest are shown first.</p><div class="tbar">${seg}</div>
+    <div class="row"><select id="fg"><option value="">All grades</option>${grades.map(g=>`<option value="${g.id}" ${flt.g===g.id?'selected':''}>${esc(g.label)}</option>`).join('')}</select><select id="fs"><option value="">All subjects</option>${subjects.map(s=>`<option value="${esc(s.name)}" ${flt.s===s.name?'selected':''}>${esc(s.name)}</option>`).join('')}</select></div>
+    <div class="stats"><div><b>${r.length}</b><span>answers</span></div><div><b style="color:var(${L[ci(P)][2]})">${r.length?Math.round(P)+'%':'–'}</b><span>understood${r.length?' · '+W[ci(P)]:''}</span></div><div><b style="color:var(${bad?'--r':'--g'})">${bad}</b><span>need${bad===1?'s':''} attention</span></div></div>
+    <h3>By subject and grade</h3><div class="legend">${L.map(x=>`<span><i style="background:var(${x[2]})"></i>${x[0]}</span>`).join('')}<span>= how much they understood</span></div>
+    ${S.length?`<div class="gcs">${S.map(s=>{const x=s.a[0],i=ci(s.p);return`<div class="gc"><div class="gh"><div><b>${esc(x.subject_name)}</b><div class="mut">Grade ${esc(gl(x.grade_id))}</div></div><span class="bd" style="background:var(${L[i][2]})">${W[i]}</span></div><div class="bar big"><i style="width:${s.p}%;background:var(${L[i][2]})"></i></div><div class="gm"><span><b>${Math.round(s.p)}%</b> understood</span><span>★ ${s.st.toFixed(1)} · ${s.a.length} answer${s.a.length>1?'s':''}</span></div><div class="dist">${L.map((y,j)=>{const c=s.a.filter(z=>z.level===j).length;return c?`<i style="flex:${c};background:var(${y[2]})" title="${y[0]}: ${c}"></i>`:''}).join('')}</div></div>`}).join('')}</div>`:'<p class="mut">No answers for this selection yet.</p>'}
+    <div class="top" style="margin-top:24px"><h3 style="margin:0">💬 Answers and comments</h3><div class="row" style="flex:none"><button data-a="onlyc" class="${flt.c?'pri':''}">Only with comments</button><button data-a="sharesum">📤 Share report</button></div></div>
+    ${feed.length?feed.slice(0,150).map(x=>`<div class="fc"><div class="gh"><div><b>${esc(x.student_name)}</b><div class="mut">Grade ${esc(gl(x.grade_id))} · ${esc(x.subject_name)} · ${x.rated_on} ${new Date(x.created_at).toTimeString().slice(0,5)}</div></div><div class="rt"><span class="bd" style="background:var(${L[x.level][2]})">${L[x.level][0]}</span><span class="st">★ ${x.stars}</span></div></div>${x.comment?`<p class="cm">“${esc(x.comment)}”</p><button data-a="share" data-v="${x.id}">📤 Share this comment</button>`:''}</div>`).join(''):'<p class="mut">Nothing to show.</p>'}`}
+  return`<div class="card"><div class="top"><div><h2>Admin panel</h2><span class="mut">Presidential School in Nurafshon</span></div><button data-a="out">Sign out</button></div><div class="tbar">${tb}</div>${b}</div>`}
+async function shareText(t){try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e.name==='AbortError')return}try{await navigator.clipboard.writeText(t);say('Copied. Paste it in Telegram or anywhere.')}catch(e){say('Could not copy the text.')}}
 const A={
  theme(){const d=document.documentElement,c=d.dataset.theme||(matchMedia('(prefers-color-scheme:light)').matches?'light':'dark'),n=c==='light'?'dark':'light';d.dataset.theme=n;try{localStorage.setItem('ep-theme',n)}catch(e){}},
+ range:x=>{flt.r=x;render(true)},
+ onlyc:()=>{flt.c=flt.c?0:1;render(true)},
+ share(x){const a=ratings.find(r=>r.id===x);if(a)shareText(`📚 EduPulse feedback\nGrade ${gl(a.grade_id)} · ${a.subject_name} · ${a.rated_on}\nStudent: ${a.student_name}\nLesson ★${a.stars} · Understood: ${L[a.level][0]}\nComment: ${a.comment}`)},
+ sharesum(){const{r,S}=cur,P=r.length?r.reduce((s,x)=>s+x.level*25+12.5,0)/r.length:0;shareText(`📊 EduPulse report\n${r.length} answers · ${Math.round(P)}% understood\n\n`+S.map(s=>`• ${s.a[0].subject_name} (Grade ${gl(s.a[0].grade_id)}): ${Math.round(s.p)}% understood, ★${s.st.toFixed(1)}, ${s.a.length} answers`).join('\n')+'\n\n💬 Comments\n'+(r.filter(x=>x.comment).slice(0,30).map(x=>`• ${x.student_name} (${gl(x.grade_id)}, ${x.subject_name}): “${x.comment}”`).join('\n')||'None'))},
  tab:x=>{tab=x;note='';render(true)},
  async signin(){const id=$('#id').value.trim(),pw=$('#pw').value;if(!id||!pw)return say('Enter ID and password');
   if(tab==='Admin'){const{error}=await sb.auth.signInWithPassword({email:id,password:pw});if(error)return say('Wrong admin email or password');note='';v='admin';await Promise.all([load(),loadR()])}
