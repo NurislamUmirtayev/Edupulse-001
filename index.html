@@ -86,6 +86,7 @@ button.pri:active:not(:disabled),.go:active{box-shadow:0 1px 0 #4a1fc2,0 6px 12p
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .ico{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.2em;margin-right:.45em;flex:none}
 button .ico:only-child,.steps .ico{margin:0}.steps .ico{width:12px;height:12px;stroke-width:3}h2 .ico,h3 .ico{color:var(--co)}.tg .ico{width:20px;height:20px}.toast .ico{color:var(--g)}.date .ico{margin-right:.4em}
+.dt{margin:8px 0;border:1px solid var(--ln);border-radius:14px;padding:4px 14px;background:var(--bg)}.dt summary{cursor:pointer;padding:10px 0;font-weight:700}.dt .pl{margin:0 0 12px}
 </style></head><body><div class="orbs"><i></i><i></i><i></i></div><main id="app"></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
@@ -100,6 +101,88 @@ const LOGO=`<svg class="lg" viewBox="0 0 240 200" aria-hidden="true"><defs><line
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const L=[['0–25%','Barely understood','--r'],['25–50%','Partly understood','--o'],['50–75%','Well understood','--y'],['75–100%','Fully understood','--g']];
+const TT=`12-07|5,6,7,8,9,10|English|Paper 2 Reading and Writing
+12-07|5,6,7,8,9,10|English|Paper 1 Listening
+12-07|11|Chemistry|Paper 4
+12-07|11|Accounting|P3
+12-07|9|Native Language|
+12-07|10|Biology|P1 MCQ
+12-07|11|English|Paper 2 Reading and Writing
+12-09|5,6,7|Computing|
+12-09|7|PE|
+12-09|8,9|Biology|Paper 4
+12-09|10|Physics|Paper 3
+12-09|11|Computer Science|Paper 3
+12-09|8,9|Biology|Paper 2 MCQ
+12-09|10|Physics|MCQ
+12-09|11|Chemistry|Paper 5
+12-09|11|Accounting|P4
+12-10|5,6,7|Music|
+12-10|5,6,7|Math|
+12-10|8,9|Physics|P4 Theory
+12-10|8,9|Physics|P2 MCQ
+12-10|10|Biology|Paper 2 Structured Questions
+12-10|10|Biology|Paper 3 Practical
+12-10|11|Physics|Paper 4
+12-10|11|Global Perspectives|
+12-11|5,6,7|Science|Structured Questions
+12-11|7|Character Education|
+12-11|8|Chemistry|P4 Theory
+12-11|9|Chemistry|P4 & P6 Theory and alternative to Practical
+12-11|8,9|Chemistry|P2 MCQ
+12-11|8|Global Perspectives|
+12-11|9|Russian|
+12-11|10|Math|Paper 1
+12-11|11|Math|Paper 3
+12-11|10|Global Perspectives|Structured QP
+12-11|11|Native Language|
+12-11|10|Uzbek Lit|
+12-14|5,6,7|History|
+12-14|6|PE|
+12-14|7|Drawing|
+12-14|8|Computer Science|Paper 1
+12-14|9|Computer Science|Paper 2
+12-14|10|Chemistry|Theory
+12-14|10|PE|
+12-14|10|Chemistry|Paper 3
+12-14|11|Economics|Paper 4
+12-14|11|Economics|Paper 3
+12-14|8,9|Character Education|
+12-14|8,9|Law|
+12-14|11|Russian|
+12-15|5|PE|
+12-15|5,6,7,8,9|Uzbek Lit|
+12-15|6|Arts|
+12-15|8,9|Math|
+12-15|9|Economics|
+12-15|10|Computer Science|Paper 1
+12-15|10|Chemistry|MCQ
+12-15|10|Character Education|
+12-15|11|Biology|Paper 4
+12-15|11|Biology|Paper 5
+12-16|5,6,7|Native Language|
+12-16|6|Technology|
+12-16|8|History|
+12-16|8|PE|
+12-16|9|Biology|Paper 6
+12-16|9|Global Perspectives|Structured QP
+12-16|10|Physics|Theory
+12-16|10|Native Language|
+12-16|11|Physics|Paper 5
+12-16|11|History|
+12-17|5,6,7|Russian|
+12-17|8|Geography|
+12-17|8|Native Language|
+12-17|9,10|History|
+12-17|9|Physics|Paper 6
+12-17|10|Law|
+12-17|11|Uzbek Lit|
+12-17|11|PE|
+12-18|5,6,11|Character Education|
+12-18|7,9|Geography|
+12-18|8,10|Russian|
+12-18|9|PE|
+12-18|11|Law|`;
 const XL=[['Not well','I struggled a lot'],['So-so','Some parts were hard'],['Well','Most of it went fine'],['Very well','I felt confident']];
 let cur={r:[],S:[]},exams=[],exr=[],exErr='',grades=[],subjects=[],students=[],ratings=[],v='login',tab='School',me=null,sel={},at='results',flt={g:'',d:'',s:'',r:'all',c:0},note='',toast='',tt;
 const gl=id=>(grades.find(g=>g.id===id)||{}).label||'?';
@@ -115,7 +198,7 @@ function render(f){
 function login(){const adm=tab==='Admin';
   return`<div class="login"><div class="card">${LOGO}<h1>Welcome back</h1><div class="mut">Show how well you understood today’s lesson.</div>
   <div class="tabs">${['School','Admin'].map(t=>`<button data-a="tab" data-v="${t}" class="${tab===t?'on':''}">${t}</button>`).join('')}</div>
-  <input id="id" ${adm?'type="email"':''} placeholder="${adm?'Admin email':'nurafshonpm'}" autocomplete="username" autocapitalize="off"><input id="pw" type="password" placeholder="Password" autocomplete="current-password"><button class="go" data-a="signin">Sign in</button></div></div>`}
+  <input id="id" ${adm?'type="email"':''} placeholder="${adm?'Admin email':'Login'}" autocomplete="username" autocapitalize="off"><input id="pw" type="password" placeholder="Password" autocomplete="current-password"><button class="go" data-a="signin">Sign in</button></div></div>`}
 const steps=()=>{const i={sgrades:0,sstudents:1,smenu:2,srate:2,sexams:2,sexrate:2}[v];return`<div class="steps">${['Grade','Name','Rate'].map((s,k)=>`<span class="${k<i?'dn':k===i?'on':''}"><i>${k<i?ic('check'):k+1}</i>${s}</span>`).join('')}</div>`};
 function studentV(){
   const top=(t,back)=>`<div class="top"><div><h2>${t}</h2><span class="mut">${['smenu','srate','sexams','sexrate'].includes(v)?esc(me.name):'Presidential School in Nurafshon'}</span></div><div>${back?`<button data-a="back" data-v="${back}">← Back</button> `:''}<button data-a="out">Sign out</button></div></div>`;
@@ -123,11 +206,10 @@ function studentV(){
   if(v==='sstudents'){const l=students.filter(s=>s.grade_id===sel.g);
     return`<div class="card">${top('Grade '+esc(gl(sel.g))+' — find yourself','sgrades')}<div class="grid">${l.map(s=>`<button class="big" data-a="me" data-v="${s.id}">${esc(s.name)}</button>`).join('')||'<p class="mut">No students in this grade.</p>'}</div></div>`}
   if(v==='smenu')return`<div class="card">${top('What do you want to rate?','sstudents')}<div class="grid"><button class="big" data-a="go" data-v="srate"><span>${ic('book')}Today’s lesson</span></button><button class="big" data-a="go" data-v="sexams"><span>${ic('file')}An exam I wrote</span></button></div></div>`;
-  if(v==='sexams'){const l=exams.filter(e=>!e.grade_id||e.grade_id===me.grade_id);return`<div class="card">${top('Choose your exam','smenu')}<div class="grid">${l.map(e=>`<button class="big" data-a="exam" data-v="${e.id}"><span>${esc(e.name)}<div class="mut" style="font-weight:400;font-size:13px">${esc(e.subject_name)} · ${e.exam_date}</div></span></button>`).join('')||'<p class="mut">There are no exams to rate yet.</p>'}</div></div>`}
+  if(v==='sexams'){const t0=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10),l=exams.filter(e=>(!e.grade_id||e.grade_id===me.grade_id)&&e.exam_date<=t0);return`<div class="card">${top('Choose your exam','smenu')}<div class="grid">${l.map(e=>`<button class="big" data-a="exam" data-v="${e.id}"><span>${esc(e.name)}<div class="mut" style="font-weight:400;font-size:13px">${esc(e.subject_name)} · ${e.exam_date}</div></span></button>`).join('')||'<p class="mut">There are no exams to rate yet.</p>'}</div></div>`}
   if(v==='sexrate'){const e=exams.find(x=>x.id===sel.ex)||{};return`<div class="card">${top(esc(e.name||'Exam'),'sexams')}<p class="mut">${esc(e.subject_name)} · ${e.exam_date}</p><p><b>How did you write this exam?</b></p>${XL.map((x,i)=>`<button class="lv ${sel.lvl===i?'on':''}" style="border-left-color:var(${L[i][2]})" data-a="lvl" data-v="${i}"><span class="d" style="background:var(${L[i][2]})"></span><span><b>${x[0]}</b><span class="mut">${x[1]}</span></span></button>`).join('')}<textarea id="cm" rows="2" placeholder="Comment (optional)">${esc(sel.cm)}</textarea><button class="pri" data-a="sendex">Send</button></div>`}
   return`<div class="card">${top('Rate today’s lesson','smenu')}<p class="mut">Today: ${new Date().toLocaleDateString()}</p><p><b>Subject</b></p>
   ${subjects.length?`<div class="grid" style="margin:0 0 14px">${subjects.map(s=>`<button class="big ${sel.sub===s.id?'on':''}" style="padding:12px 16px;font-size:16px" data-a="sub" data-v="${s.id}">${esc(s.name)}</button>`).join('')}</div>`:'<p class="mut">No subjects yet. Ask your teacher.</p>'}
-  <p><b>How was the lesson?</b></p><div class="stars">${[1,2,3,4,5].map(i=>`<button data-a="star" data-v="${i}" class="${sel.star>=i?'on':''}">★</button>`).join('')}</div>
   <p><b>How well did you understand it?</b></p>${L.map((x,i)=>`<button class="lv ${sel.lvl===i?'on':''}" style="border-left-color:var(${x[2]})" data-a="lvl" data-v="${i}"><span class="d" style="background:var(${x[2]})"></span><span><b>${x[0]}</b><span class="mut">${x[1]}</span></span></button>`).join('')}
   <textarea id="cm" rows="2" placeholder="Comment (optional)">${esc(sel.cm)}</textarea><button class="pri" data-a="send">Send</button></div>`}
 function adminV(){
@@ -145,8 +227,9 @@ function adminV(){
   if(at==='exams'){const grp={};exr.forEach(x=>{const k=(x.exam_id||x.exam_name)+'|'+x.grade_id;(grp[k]=grp[k]||[]).push(x)});
     const XW=XL.map(x=>x[0]),ES=Object.values(grp).map(a=>({a,p:a.reduce((s,x)=>s+x.level*25+12.5,0)/a.length})).sort((x,y)=>x.p-y.p);
     b=`<h2>${ic('file')}Exams</h2><p class="mut">Add an exam. After it, students rate how they wrote it.</p>${exErr?`<div class="note">Exams are not set up yet. Run the file edupulse-exams.sql in Supabase (SQL Editor), then refresh. (${esc(exErr)})</div>`:''}
+    <div class="card" style="padding:16px;margin-bottom:8px"><b>${ic('cal')}First Semester timetable</b><p class="mut">Adds every exam from 7 to 18 December for Grades 5–11 (all classes). Press it once.</p><button class="pri" data-a="importtt">Import timetable</button></div>
     <div class="card" style="padding:16px;margin-bottom:8px"><b>${ic('plus')}New exam</b><div class="row" style="margin-top:10px"><input id="en" placeholder="Exam name, e.g. Summative 1"><select id="es">${subjects.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('')}</select></div><div class="row"><select id="eg"><option value="">All grades</option>${grades.map(g=>`<option value="${g.id}">${esc(g.label)}</option>`).join('')}</select><input id="ed" type="date"></div><button class="pri" data-a="addex">Add exam</button></div>
-    ${exams.length?`<h3>Your exams</h3><div class="pl">${exams.map(e=>`<div class="pr"><span>${esc(e.name)} <span class="mut">· ${esc(e.subject_name)} · ${e.grade_id?esc(gl(e.grade_id)):'All grades'} · ${e.exam_date}</span></span><button data-a="delex" data-v="${e.id}">${ic('x')}</button></div>`).join('')}</div>`:''}
+    ${exams.length?`<h3>Your exams · ${exams.length}</h3>`+Object.entries(exams.reduce((m,e)=>((m[e.exam_date]=m[e.exam_date]||[]).push(e),m),{})).sort((a,b)=>a[0]<b[0]?-1:1).map(([d,l])=>`<details class="dt"><summary>${new Date(d+'T00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})} <span class="mut">· ${l.length} exams</span></summary><div class="pl">${l.sort((a,b)=>gl(a.grade_id).localeCompare(gl(b.grade_id),'en',{numeric:true})).map(e=>`<div class="pr"><span>${esc(e.name)} <span class="mut">· ${e.grade_id?esc(gl(e.grade_id)):'All grades'}</span></span><button data-a="delex" data-v="${e.id}">${ic('x')}</button></div>`).join('')}</div></details>`).join(''):''}
     <h3>${ic('chart')}How students wrote their exams</h3>${ES.length?`<div class="gcs">${ES.map(s=>{const x=s.a[0],i=Math.min(3,Math.floor(s.p/25));return`<div class="gc"><div class="gh"><div><b>${esc(x.exam_name)}</b><div class="mut">${esc(x.subject_name)} · Grade ${esc(gl(x.grade_id))}</div></div><span class="bd" style="background:var(${L[i][2]})">${XW[i]}</span></div><div class="bar big"><i style="width:${s.p}%;background:var(${L[i][2]})"></i></div><div class="gm"><span><b>${Math.round(s.p)}%</b> felt it went well</span><span>${s.a.length} answer${s.a.length>1?'s':''}</span></div><div class="dist">${L.map((y,j)=>{const c=s.a.filter(z=>z.level===j).length;return c?`<i style="flex:${c};background:var(${y[2]})" title="${XW[j]}: ${c}"></i>`:''}).join('')}</div></div>`}).join('')}</div>`:'<p class="mut">No exam ratings yet.</p>'}
     ${exr.some(x=>x.comment)?`<h3>${ic('msg')}Comments</h3>${exr.filter(x=>x.comment).slice(0,100).map(x=>`<div class="fc"><div class="gh"><div><b>${esc(x.student_name)}</b><div class="mut">Grade ${esc(gl(x.grade_id))} · ${esc(x.exam_name)} · ${esc(x.subject_name)}</div></div><span class="bd" style="background:var(${L[x.level][2]})">${XW[x.level]}</span></div><p class="cm">“${esc(x.comment)}”</p></div>`).join('')}`:''}`}
   if(at==='results'){
@@ -162,15 +245,23 @@ function adminV(){
     <div class="row"><select id="fg"><option value="">All grades</option>${grades.map(g=>`<option value="${g.id}" ${flt.g===g.id?'selected':''}>${esc(g.label)}</option>`).join('')}</select><select id="fs"><option value="">All subjects</option>${subjects.map(s=>`<option value="${esc(s.name)}" ${flt.s===s.name?'selected':''}>${esc(s.name)}</option>`).join('')}</select></div>
     <div class="stats"><div><b>${r.length}</b><span>answers</span></div><div><b style="color:var(${L[ci(P)][2]})">${r.length?Math.round(P)+'%':'–'}</b><span>understood${r.length?' · '+W[ci(P)]:''}</span></div><div><b style="color:var(${bad?'--r':'--g'})">${bad}</b><span>need${bad===1?'s':''} attention</span></div></div>
     <h3>By subject and grade</h3><div class="legend">${L.map(x=>`<span><i style="background:var(${x[2]})"></i>${x[0]}</span>`).join('')}<span>= how much they understood</span></div>
-    ${S.length?`<div class="gcs">${S.map(s=>{const x=s.a[0],i=ci(s.p);return`<div class="gc"><div class="gh"><div><b>${esc(x.subject_name)}</b><div class="mut">Grade ${esc(gl(x.grade_id))}</div></div><span class="bd" style="background:var(${L[i][2]})">${W[i]}</span></div><div class="bar big"><i style="width:${s.p}%;background:var(${L[i][2]})"></i></div><div class="gm"><span><b>${Math.round(s.p)}%</b> understood</span><span>★ ${s.st.toFixed(1)} · ${s.a.length} answer${s.a.length>1?'s':''}</span></div><div class="dist">${L.map((y,j)=>{const c=s.a.filter(z=>z.level===j).length;return c?`<i style="flex:${c};background:var(${y[2]})" title="${y[0]}: ${c}"></i>`:''}).join('')}</div></div>`}).join('')}</div>`:'<p class="mut">No answers for this selection yet.</p>'}
+    ${S.length?`<div class="gcs">${S.map(s=>{const x=s.a[0],i=ci(s.p);return`<div class="gc"><div class="gh"><div><b>${esc(x.subject_name)}</b><div class="mut">Grade ${esc(gl(x.grade_id))}</div></div><span class="bd" style="background:var(${L[i][2]})">${W[i]}</span></div><div class="bar big"><i style="width:${s.p}%;background:var(${L[i][2]})"></i></div><div class="gm"><span><b>${Math.round(s.p)}%</b> understood</span><span>${s.a.length} answer${s.a.length>1?'s':''}</span></div><div class="dist">${L.map((y,j)=>{const c=s.a.filter(z=>z.level===j).length;return c?`<i style="flex:${c};background:var(${y[2]})" title="${y[0]}: ${c}"></i>`:''}).join('')}</div></div>`}).join('')}</div>`:'<p class="mut">No answers for this selection yet.</p>'}
     <div class="top" style="margin-top:24px"><h3 style="margin:0">${ic('msg')}Answers and comments</h3><div class="row" style="flex:none"><button data-a="onlyc" class="${flt.c?'pri':''}">Only with comments</button><button data-a="sharesum">${ic('send')}Share report</button></div></div>
-    ${feed.length?feed.slice(0,150).map(x=>`<div class="fc"><div class="gh"><div><b>${esc(x.student_name)}</b><div class="mut">Grade ${esc(gl(x.grade_id))} · ${esc(x.subject_name)} · ${x.rated_on} ${new Date(x.created_at).toTimeString().slice(0,5)}</div></div><div class="rt"><span class="bd" style="background:var(${L[x.level][2]})">${L[x.level][0]}</span><span class="st">★ ${x.stars}</span></div></div>${x.comment?`<p class="cm">“${esc(x.comment)}”</p><button data-a="share" data-v="${x.id}">${ic('send')}Share this comment</button>`:''}</div>`).join(''):'<p class="mut">Nothing to show.</p>'}`}
+    ${feed.length?feed.slice(0,150).map(x=>`<div class="fc"><div class="gh"><div><b>${esc(x.student_name)}</b><div class="mut">Grade ${esc(gl(x.grade_id))} · ${esc(x.subject_name)} · ${x.rated_on} ${new Date(x.created_at).toTimeString().slice(0,5)}</div></div><div class="rt"><span class="bd" style="background:var(${L[x.level][2]})">${L[x.level][0]}</span></div></div>${x.comment?`<p class="cm">“${esc(x.comment)}”</p><button data-a="share" data-v="${x.id}">${ic('send')}Share this comment</button>`:''}</div>`).join(''):'<p class="mut">Nothing to show.</p>'}`}
   return`<div class="card"><div class="top"><div><h2>Admin panel</h2><span class="mut">Presidential School in Nurafshon</span></div><button data-a="out">Sign out</button></div><div class="tbar">${tb}</div>${b}</div>`}
 async function shareText(t){try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e.name==='AbortError')return}try{await navigator.clipboard.writeText(t);say('Copied. Paste it in Telegram or anywhere.')}catch(e){say('Could not copy the text.')}}
 const A={
  theme(){const d=document.documentElement,c=d.dataset.theme||(matchMedia('(prefers-color-scheme:light)').matches?'light':'dark'),n=c==='light'?'dark':'light';d.dataset.theme=n;try{localStorage.setItem('ep-theme',n)}catch(e){}},
  range:x=>{flt.r=x;render(true)},
  go:x=>{sel={g:sel.g};v=x;render(true)},
+ async importtt(){if(!confirm('Add the First Semester exam timetable (7–18 December) as exams for every class?'))return;
+  const rows=TT.trim().split('\n').flatMap(l=>{const[d,g,s,x]=l.split('|');return g.split(',').map(n=>({d:'2026-'+d,n:+n,s:s==='Math'?'Mathematics':s,x}))});
+  const up=await sb.from('subjects').upsert([...new Set(rows.map(r=>r.s))].map(name=>({name})),{onConflict:'name'});if(up.error)return say('Error: '+up.error.message);
+  await load();const out=[],miss=new Set();let skip=0;
+  rows.forEach(r=>{const gs=grades.filter(g=>new RegExp('^'+r.n+'(?!\\d)').test(g.label)),sub=subjects.find(s=>s.name===r.s),name=r.x?r.s+' '+r.x:r.s;if(!gs.length)miss.add(r.n);
+   gs.forEach(g=>{if(!sub||exams.some(e=>e.grade_id===g.id&&e.exam_date===r.d&&e.name===name))skip++;else out.push({name,subject_id:sub.id,subject_name:r.s,grade_id:g.id,exam_date:r.d})})});
+  if(out.length){const q=await sb.from('exams').insert(out);if(q.error)return say('Error: '+q.error.message)}
+  await load();say('Added '+out.length+' exams.'+(skip?' Skipped '+skip+' already added.':'')+(miss.size?' No class found for Grade '+[...miss].sort((a,b)=>a-b).join(', ')+'.':''))},
  exam:x=>{sel={g:sel.g,ex:x};v='sexrate';render(true)},
  async sendex(){sel.cm=$('#cm').value.trim();if(sel.lvl==null)return say('Please choose how you wrote the exam');const e=exams.find(x=>x.id===sel.ex);if(!e)return;
   const{error}=await sb.from('exam_ratings').insert({exam_id:e.id,student_id:me.id,grade_id:me.grade_id,student_name:me.name,exam_name:e.name,subject_name:e.subject_name,level:sel.lvl,comment:sel.cm||''});
@@ -181,8 +272,8 @@ const A={
  delex:x=>{if(confirm('Delete this exam? Its ratings stay in the results.'))return db(sb.from('exams').delete().eq('id',x))},
  sg:x=>{flt.sg=x;render(true)},
  onlyc:()=>{flt.c=flt.c?0:1;render(true)},
- share(x){const a=ratings.find(r=>r.id===x);if(a)shareText(`EduPulse feedback\nGrade ${gl(a.grade_id)} · ${a.subject_name} · ${a.rated_on}\nStudent: ${a.student_name}\nLesson ★${a.stars} · Understood: ${L[a.level][0]}\nComment: ${a.comment}`)},
- sharesum(){const{r,S}=cur,P=r.length?r.reduce((s,x)=>s+x.level*25+12.5,0)/r.length:0;shareText(`EduPulse report\n${r.length} answers · ${Math.round(P)}% understood\n\n`+S.map(s=>`• ${s.a[0].subject_name} (Grade ${gl(s.a[0].grade_id)}): ${Math.round(s.p)}% understood, ★${s.st.toFixed(1)}, ${s.a.length} answers`).join('\n')+'\n\nComments\n'+(r.filter(x=>x.comment).slice(0,30).map(x=>`• ${x.student_name} (${gl(x.grade_id)}, ${x.subject_name}): “${x.comment}”`).join('\n')||'None'))},
+ share(x){const a=ratings.find(r=>r.id===x);if(a)shareText(`EduPulse feedback\nGrade ${gl(a.grade_id)} · ${a.subject_name} · ${a.rated_on}\nStudent: ${a.student_name}\nUnderstood: ${L[a.level][0]}\nComment: ${a.comment}`)},
+ sharesum(){const{r,S}=cur,P=r.length?r.reduce((s,x)=>s+x.level*25+12.5,0)/r.length:0;shareText(`EduPulse report\n${r.length} answers · ${Math.round(P)}% understood\n\n`+S.map(s=>`• ${s.a[0].subject_name} (Grade ${gl(s.a[0].grade_id)}): ${Math.round(s.p)}% understood, ${s.a.length} answers`).join('\n')+'\n\nComments\n'+(r.filter(x=>x.comment).slice(0,30).map(x=>`• ${x.student_name} (${gl(x.grade_id)}, ${x.subject_name}): “${x.comment}”`).join('\n')||'None'))},
  tab:x=>{tab=x;note='';render(true)},
  async signin(){const id=$('#id').value.trim(),pw=$('#pw').value;if(!id||!pw)return say('Enter ID and password');
   if(tab==='Admin'){const{error}=await sb.auth.signInWithPassword({email:id,password:pw});if(error)return say('Wrong admin email or password');note='';v='admin';await Promise.all([load(),loadR()])}
@@ -195,8 +286,8 @@ const A={
  sub:x=>{sel.cm=$('#cm')?.value;sel.sub=x;render(true)},
  star:x=>{sel.cm=$('#cm')?.value;sel.star=+x;render(true)},
  lvl:x=>{sel.cm=$('#cm')?.value;sel.lvl=+x;render(true)},
- async send(){sel.cm=$('#cm').value.trim();if(!sel.sub||sel.star==null||sel.lvl==null)return say('Please choose the subject, stars and how well you understood');
-  const{error}=await sb.from('ratings').insert({student_id:me.id,grade_id:me.grade_id,student_name:me.name,subject_id:sel.sub,subject_name:(subjects.find(s=>s.id===sel.sub)||{}).name||'',stars:sel.star,level:sel.lvl,comment:sel.cm||''});
+ async send(){sel.cm=$('#cm').value.trim();if(!sel.sub||sel.lvl==null)return say('Please choose the subject and how well you understood');
+  const row={student_id:me.id,grade_id:me.grade_id,student_name:me.name,subject_id:sel.sub,subject_name:(subjects.find(s=>s.id===sel.sub)||{}).name||'',level:sel.lvl,comment:sel.cm||''};let{error}=await sb.from('ratings').insert(row);if(error&&error.code==='23502')({error}=await sb.from('ratings').insert({...row,stars:3}));
   if(error)return say(error.code==='23505'?'You already rated this subject today.':'Could not send: '+error.message);
   const nm=me.name;sel={};me=null;v='sgrades';note='';toast=nm+' completed rating';render(true);clearTimeout(tt);tt=setTimeout(()=>{toast='';render(true)},4000)},
  at:x=>{at=x;note='';render(true)},
